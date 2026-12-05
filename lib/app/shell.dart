@@ -180,6 +180,7 @@ final class BiliAppShell extends StatefulWidget {
     this.navigationBarMode = NavigationBarMode.automatic,
     this.showFeaturedNavigation = true,
     this.sidebarCollapsed,
+    this.sidebarItems = AppSettings.defaultSidebarItems,
     this.defaultDynamicTab = DynamicPageTab.dynamic,
     this.onSidebarCollapsedChanged,
     this.accountIdentity,
@@ -200,6 +201,7 @@ final class BiliAppShell extends StatefulWidget {
   final NavigationBarMode navigationBarMode;
   final bool showFeaturedNavigation;
   final bool? sidebarCollapsed;
+  final Set<SidebarItem> sidebarItems;
   final DynamicPageTab defaultDynamicTab;
   final ValueChanged<bool>? onSidebarCollapsedChanged;
   final Object? accountIdentity;
@@ -1736,6 +1738,26 @@ final class _BiliAppShellState extends State<BiliAppShell>
       _frameTab(context).location,
       compact: _compactChannels,
     );
+    final frame = _frameTab(context);
+    final browsing = !frame.isPlayback;
+    final pageChannel = frame.isBrowse
+        ? frame.location.queryParameters['channel']
+        : null;
+    // Channels with their own sidebar entry stop highlighting Mine.
+    final ownedChannels = <HomeChannel>{
+      if (widget.sidebarItems.contains(SidebarItem.watchLater))
+        HomeChannel.watchLater,
+      if (widget.sidebarItems.contains(SidebarItem.favorites))
+        HomeChannel.favorites,
+    };
+    bool sectionSelected(WorkspaceSection item) {
+      if (!browsing || section != item) return false;
+      return !(item == WorkspaceSection.mine &&
+          ownedChannels.any((channel) => channel.name == pageChannel));
+    }
+
+    bool channelSelected(HomeChannel channel) =>
+        browsing && pageChannel == channel.name;
     Widget entry(
       String label,
       IconData icon,
@@ -1875,14 +1897,26 @@ final class _BiliAppShellState extends State<BiliAppShell>
                   for (final item in _primarySections)
                     entry(
                       item.label,
-                      _sectionIcon(
-                        item,
-                        selected:
-                            !_frameTab(context).isPlayback && section == item,
-                      ),
-                      !_frameTab(context).isPlayback && section == item,
+                      _sectionIcon(item, selected: sectionSelected(item)),
+                      sectionSelected(item),
                       () => _selectSection(item, compact: _compactChannels),
                       key: ValueKey('workspace-nav-${item.name}'),
+                    ),
+                  if (widget.sidebarItems.contains(SidebarItem.watchLater))
+                    entry(
+                      SidebarItem.watchLater.label,
+                      _channelIcon(HomeChannel.watchLater),
+                      channelSelected(HomeChannel.watchLater),
+                      () => _selectChannel(HomeChannel.watchLater),
+                      key: const ValueKey('workspace-nav-watchLater'),
+                    ),
+                  if (widget.sidebarItems.contains(SidebarItem.favorites))
+                    entry(
+                      SidebarItem.favorites.label,
+                      _channelIcon(HomeChannel.favorites),
+                      channelSelected(HomeChannel.favorites),
+                      () => _selectChannel(HomeChannel.favorites),
+                      key: const ValueKey('workspace-nav-favorites'),
                     ),
                 ],
               ),
@@ -1905,28 +1939,30 @@ final class _BiliAppShellState extends State<BiliAppShell>
                         padding: EdgeInsets.symmetric(horizontal: 20),
                         child: Divider(height: 16),
                       ),
-                      entry(
-                        '消息',
-                        _sectionIcon(WorkspaceSection.messages),
-                        section == WorkspaceSection.messages,
-                        () => _selectSection(
-                          WorkspaceSection.messages,
-                          compact: false,
+                      if (widget.sidebarItems.contains(SidebarItem.messages))
+                        entry(
+                          '消息',
+                          _sectionIcon(WorkspaceSection.messages),
+                          section == WorkspaceSection.messages,
+                          () => _selectSection(
+                            WorkspaceSection.messages,
+                            compact: false,
+                          ),
+                          key: const ValueKey('workspace-nav-messages'),
+                          iconOnly: compactTools,
                         ),
-                        key: const ValueKey('workspace-nav-messages'),
-                        iconOnly: compactTools,
-                      ),
-                      entry(
-                        '下载',
-                        _sectionIcon(WorkspaceSection.downloads),
-                        section == WorkspaceSection.downloads,
-                        () => _selectSection(
-                          WorkspaceSection.downloads,
-                          compact: false,
+                      if (widget.sidebarItems.contains(SidebarItem.downloads))
+                        entry(
+                          '下载',
+                          _sectionIcon(WorkspaceSection.downloads),
+                          section == WorkspaceSection.downloads,
+                          () => _selectSection(
+                            WorkspaceSection.downloads,
+                            compact: false,
+                          ),
+                          key: const ValueKey('workspace-nav-downloads'),
+                          iconOnly: compactTools,
                         ),
-                        key: const ValueKey('workspace-nav-downloads'),
-                        iconOnly: compactTools,
-                      ),
                       entry(
                         '设置',
                         _sectionIcon(WorkspaceSection.settings),

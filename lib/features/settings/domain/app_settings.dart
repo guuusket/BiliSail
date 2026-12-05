@@ -41,6 +41,42 @@ enum SidebarStyle { automatic, expanded, compact }
 
 enum DynamicPageTab { dynamic, videoDynamic }
 
+/// Optional sidebar entries below the primary destinations.
+enum SidebarItem {
+  watchLater('稍后再看'),
+  favorites('我的收藏'),
+  messages('消息'),
+  downloads('下载');
+
+  const SidebarItem(this.label);
+  final String label;
+}
+
+/// Page opened on launch when the app starts without a deep link.
+enum StartupPage {
+  home('首页'),
+  featured('精选'),
+  dynamic('动态'),
+  live('直播'),
+  watchLater('稍后再看'),
+  favorites('我的收藏'),
+  mine('我的'),
+  history('历史记录');
+
+  const StartupPage(this.label);
+
+  String get location => switch (this) {
+    home => '/',
+    featured => '/featured',
+    dynamic => '/?channel=dynamic',
+    live => '/?channel=live',
+    watchLater => '/?channel=watchLater',
+    favorites => '/?channel=favorites',
+    mine => '/me',
+    history => '/history',
+  };
+}
+
 enum PlayerControlsMode { click, dynamic }
 
 enum SwipeVolumeTarget { system, player }
@@ -117,6 +153,7 @@ typedef PlaybackCacheSettings = ({
 final class AppSettings {
   static const defaultFont = AppFontPreference.douyinSans;
   static const defaultSidebarStyle = SidebarStyle.compact;
+  static const defaultSidebarItems = {SidebarItem.messages, SidebarItem.downloads};
   static const defaultFeaturedOverlayBackgroundOpacity = 54.0;
 
   static const defaultPlaybackCache = (
@@ -140,6 +177,8 @@ final class AppSettings {
     this.showFeaturedNavigation = true,
     this.sidebarStyle = defaultSidebarStyle,
     this.sidebarCollapsed = false,
+    Set<SidebarItem> sidebarItems = defaultSidebarItems,
+    this.startupPage = StartupPage.home,
     this.responsiveLayout = const ResponsiveLayoutSettings.defaults(),
     this.defaultDynamicTab = DynamicPageTab.dynamic,
     this.allowConcurrentPlayback = false,
@@ -235,7 +274,8 @@ final class AppSettings {
            continuousPlayback ?? playbackMode == PlaybackMode.continuous,
        playbackRates = PlaybackRates.normalize(playbackRates),
        _danmakuBlockedWords = List.unmodifiable(danmakuBlockedWords),
-       _sponsorBlockCategories = List.unmodifiable(sponsorBlockCategories);
+       _sponsorBlockCategories = List.unmodifiable(sponsorBlockCategories),
+       sidebarItems = Set.unmodifiable(sidebarItems);
 
   /// Constant defaults have no caller-owned collection inputs.
   const AppSettings.defaults({
@@ -251,6 +291,8 @@ final class AppSettings {
     this.showFeaturedNavigation = true,
     this.sidebarStyle = defaultSidebarStyle,
     this.sidebarCollapsed = false,
+    this.sidebarItems = defaultSidebarItems,
+    this.startupPage = StartupPage.home,
     this.responsiveLayout = const ResponsiveLayoutSettings.defaults(),
     this.defaultDynamicTab = DynamicPageTab.dynamic,
     this.allowConcurrentPlayback = false,
@@ -354,6 +396,8 @@ final class AppSettings {
   final bool showFeaturedNavigation;
   final SidebarStyle sidebarStyle;
   final bool sidebarCollapsed;
+  final Set<SidebarItem> sidebarItems;
+  final StartupPage startupPage;
   final ResponsiveLayoutSettings responsiveLayout;
   final DynamicPageTab defaultDynamicTab;
   final bool allowConcurrentPlayback;
@@ -488,6 +532,8 @@ final class AppSettings {
     bool? showFeaturedNavigation,
     SidebarStyle? sidebarStyle,
     bool? sidebarCollapsed,
+    Set<SidebarItem>? sidebarItems,
+    StartupPage? startupPage,
     ResponsiveLayoutSettings? responsiveLayout,
     DynamicPageTab? defaultDynamicTab,
     bool? allowConcurrentPlayback,
@@ -589,6 +635,8 @@ final class AppSettings {
         showFeaturedNavigation ?? this.showFeaturedNavigation,
     sidebarStyle: sidebarStyle ?? this.sidebarStyle,
     sidebarCollapsed: sidebarCollapsed ?? this.sidebarCollapsed,
+    sidebarItems: sidebarItems ?? this.sidebarItems,
+    startupPage: startupPage ?? this.startupPage,
     responsiveLayout: responsiveLayout ?? this.responsiveLayout,
     defaultDynamicTab: defaultDynamicTab ?? this.defaultDynamicTab,
     allowConcurrentPlayback:

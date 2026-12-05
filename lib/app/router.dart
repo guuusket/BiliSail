@@ -102,7 +102,11 @@ GoRouter createBiliRouter({
   Future<void> Function()? onExitRequested,
   String initialLocation = '/',
   InputRouteObserver? inputObserver,
-}) => GoRouter(
+}) {
+  // The launch page applies once, only to the plain root route, so deep
+  // links and restored locations keep their own destination.
+  var launchPageApplied = false;
+  return GoRouter(
   initialLocation: initialLocation,
   redirect: (context, state) {
     final uri = state.uri;
@@ -125,8 +129,20 @@ GoRouter createBiliRouter({
       observers: [?inputObserver?.child()],
       builder: (context, state, child) => Consumer(
         builder: (context, ref, _) {
+          final loadedSettings = ref.watch(settingsControllerProvider).value;
+          if (!launchPageApplied && loadedSettings != null) {
+            launchPageApplied = true;
+            final launchLocation = loadedSettings.startupPage.location;
+            if (state.uri.path == '/' &&
+                state.uri.queryParameters.isEmpty &&
+                launchLocation != '/') {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (context.mounted) context.go(launchLocation);
+              });
+            }
+          }
           final settings =
-              ref.watch(settingsControllerProvider).value ??
+              loadedSettings ??
               AppSettings.defaults(
                 navigationMode: defaultWorkspaceNavigationMode,
               );
@@ -151,6 +167,7 @@ GoRouter createBiliRouter({
             appIcon: settings.appIcon,
             navigationBarMode: settings.navigationBarMode,
             showFeaturedNavigation: settings.showFeaturedNavigation,
+            sidebarItems: settings.sidebarItems,
             predictiveBackEnabled: settings.predictiveBackEnabled,
             sidebarStyle: settings.sidebarStyle,
             navigationBarBreakpoint:
@@ -244,6 +261,7 @@ GoRouter createBiliRouter({
   errorBuilder: (context, state) =>
       const Scaffold(body: StateView.empty(message: '找不到这个页面')),
 );
+}
 
 final class _WorkspacePageScope extends ConsumerWidget {
   const _WorkspacePageScope({

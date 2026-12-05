@@ -431,6 +431,48 @@ final class _SettingsCategoryPageState
                             controller.setShowFeaturedNavigation,
                             '在底栏和侧边栏显示精选入口。',
                           ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('侧边栏可选项目（可多选）'),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final item in SidebarItem.values)
+                                      FilterChip(
+                                        label: Text(item.label),
+                                        selected: s.sidebarItems.contains(
+                                          item,
+                                        ),
+                                        onSelected: (value) => _save(
+                                          () => controller.setSidebarItem(
+                                            item,
+                                            value,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  '首页、动态、我的和设置始终显示。稍后再看和我的收藏在侧边栏单独列出，不再归入「我的」高亮；消息和下载默认显示。',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _choices('启动时打开的页面', s.startupPage, {
+                            for (final page in StartupPage.values)
+                              page: page.label,
+                          }, controller.setStartupPage),
+                          const Text(
+                            '从桌面或开始菜单启动且未打开链接时进入所选页面；修改后下次启动生效。',
+                            style: TextStyle(fontSize: 12),
+                          ),
                           _choices('侧栏样式', s.sidebarStyle, const {
                             SidebarStyle.automatic: '随窗口宽度',
                             SidebarStyle.expanded: '完整侧栏',

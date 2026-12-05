@@ -106,6 +106,16 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       update((current) => current.copyWith(sidebarStyle: value));
   Future<void> setSidebarCollapsed(bool value) =>
       update((current) => current.copyWith(sidebarCollapsed: value));
+  Future<void> setSidebarItem(SidebarItem item, bool included) => update(
+    (current) => current.copyWith(
+      sidebarItems: {
+        ...current.sidebarItems.where((value) => value != item),
+        if (included) item,
+      },
+    ),
+  );
+  Future<void> setStartupPage(StartupPage value) =>
+      update((current) => current.copyWith(startupPage: value));
   Future<void> setCardCoverRatio(CardCoverGroup group, CardCoverRatio value) =>
       update(
         (current) => current.copyWith(

@@ -119,6 +119,12 @@ class SqliteSettingsRepository implements SettingsRepository {
           NavigationBarMode.automatic,
       showFeaturedNavigation: boolean('showFeaturedNavigation', true),
       sidebarCollapsed: boolean('sidebarCollapsed', false),
+      sidebarItems: _sidebarItems(decoded['sidebarItems']),
+      startupPage:
+          StartupPage.values
+              .where((item) => item.name == decoded['startupPage'])
+              .firstOrNull ??
+          StartupPage.home,
       predictiveBackEnabled: boolean('predictiveBackEnabled', true),
       responsiveLayout: _responsiveLayout(decoded['responsiveLayout']),
       defaultDynamicTab:
@@ -397,6 +403,8 @@ class SqliteSettingsRepository implements SettingsRepository {
         'showFeaturedNavigation': value.showFeaturedNavigation,
         'sidebarStyle': value.sidebarStyle.name,
         'sidebarCollapsed': value.sidebarCollapsed,
+        'sidebarItems': [for (final item in value.sidebarItems) item.name],
+        'startupPage': value.startupPage.name,
         'responsiveLayout': {
           'videoGridMinWidths': value.responsiveLayout.videoGridMinWidths,
           'cardCoverRatios': {
@@ -550,6 +558,20 @@ class SqliteSettingsRepository implements SettingsRepository {
       AndroidAudioDriver.audiotrack => audioTrack,
     };
     return (driver: driver, mode: legacyMode ?? defaultAndroidAudioOutput.mode);
+  }
+
+  /// A missing value keeps the default optional entries; unknown names are dropped.
+  Set<SidebarItem> _sidebarItems(Object? value) {
+    if (value is! List) return AppSettings.defaultSidebarItems;
+    final byName = SidebarItem.values.asNameMap();
+    final items = <SidebarItem>{};
+    for (final name in value) {
+      if (name is String) {
+        final item = byName[name];
+        if (item != null) items.add(item);
+      }
+    }
+    return items;
   }
 
   ResponsiveLayoutSettings _responsiveLayout(Object? value) {
