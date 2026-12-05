@@ -53,6 +53,13 @@ enum SidebarItem {
 
   const SidebarItem(this.label);
   final String label;
+
+  /// Shorter caption for the sidebar column, which truncates long labels.
+  String get sidebarLabel => switch (this) {
+    watchLater => '稍后',
+    favorites => '收藏',
+    _ => label,
+  };
 }
 
 /// Page opened on launch when the app starts without a deep link.

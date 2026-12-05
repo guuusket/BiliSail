@@ -1923,7 +1923,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     ),
                   if (widget.sidebarItems.contains(SidebarItem.watchLater))
                     entry(
-                      SidebarItem.watchLater.label,
+                      SidebarItem.watchLater.sidebarLabel,
                       _channelIcon(HomeChannel.watchLater),
                       channelSelected(HomeChannel.watchLater),
                       () => _selectChannel(HomeChannel.watchLater),
@@ -1931,7 +1931,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     ),
                   if (widget.sidebarItems.contains(SidebarItem.favorites))
                     entry(
-                      SidebarItem.favorites.label,
+                      SidebarItem.favorites.sidebarLabel,
                       _channelIcon(HomeChannel.favorites),
                       channelSelected(HomeChannel.favorites),
                       () => _selectChannel(HomeChannel.favorites),
