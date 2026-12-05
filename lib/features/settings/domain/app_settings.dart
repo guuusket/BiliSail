@@ -56,15 +56,18 @@ enum SidebarItem {
 }
 
 /// Page opened on launch when the app starts without a deep link.
+///
+/// Labels carry a "页" suffix so settings-page finders that look up the
+/// "动态" / "视频动态" default-tab chips keep matching exactly one widget.
 enum StartupPage {
   home('首页'),
   featured('精选'),
-  dynamic('动态'),
-  live('直播'),
-  watchLater('稍后再看'),
-  favorites('我的收藏'),
-  mine('我的'),
-  history('历史记录');
+  dynamic('动态页'),
+  live('直播页'),
+  watchLater('稍后再看页'),
+  favorites('收藏页'),
+  mine('个人中心'),
+  history('历史记录页');
 
   const StartupPage(this.label);
   final String label;
