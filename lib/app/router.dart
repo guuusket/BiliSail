@@ -107,161 +107,161 @@ GoRouter createBiliRouter({
   // links and restored locations keep their own destination.
   var launchPageApplied = false;
   return GoRouter(
-  initialLocation: initialLocation,
-  redirect: (context, state) {
-    final uri = state.uri;
-    if (uri.path != '/') return null;
-    final parameters = {...uri.queryParameters};
-    if (parameters['channel'] == 'ranking') {
-      parameters['channel'] = 'popular';
-      parameters['section'] = '排行榜';
-    } else if (parameters['channel'] == 'live' &&
-        parameters['section'] == '全部分区') {
-      parameters['section'] = '推荐直播';
-    } else {
-      return null;
-    }
-    return uri.replace(queryParameters: parameters).toString();
-  },
-  observers: [?inputObserver],
-  routes: [
-    ShellRoute(
-      observers: [?inputObserver?.child()],
-      builder: (context, state, child) => Consumer(
-        builder: (context, ref, _) {
-          final loadedSettings = ref.watch(settingsControllerProvider).value;
-          if (!launchPageApplied && loadedSettings != null) {
-            launchPageApplied = true;
-            final launchLocation = loadedSettings.startupPage.location;
-            if (state.uri.path == '/' &&
-                state.uri.queryParameters.isEmpty &&
-                launchLocation != '/') {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (context.mounted) context.go(launchLocation);
-              });
+    initialLocation: initialLocation,
+    redirect: (context, state) {
+      final uri = state.uri;
+      if (uri.path != '/') return null;
+      final parameters = {...uri.queryParameters};
+      if (parameters['channel'] == 'ranking') {
+        parameters['channel'] = 'popular';
+        parameters['section'] = '排行榜';
+      } else if (parameters['channel'] == 'live' &&
+          parameters['section'] == '全部分区') {
+        parameters['section'] = '推荐直播';
+      } else {
+        return null;
+      }
+      return uri.replace(queryParameters: parameters).toString();
+    },
+    observers: [?inputObserver],
+    routes: [
+      ShellRoute(
+        observers: [?inputObserver?.child()],
+        builder: (context, state, child) => Consumer(
+          builder: (context, ref, _) {
+            final loadedSettings = ref.watch(settingsControllerProvider).value;
+            if (!launchPageApplied && loadedSettings != null) {
+              launchPageApplied = true;
+              final launchLocation = loadedSettings.startupPage.location;
+              if (state.uri.path == '/' &&
+                  state.uri.queryParameters.isEmpty &&
+                  launchLocation != '/') {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (context.mounted) context.go(launchLocation);
+                });
+              }
             }
-          }
-          final settings =
-              loadedSettings ??
-              AppSettings.defaults(
-                navigationMode: defaultWorkspaceNavigationMode,
-              );
-          return BiliAppShell(
-            playbackManager: ref.watch(playbackManagerProvider),
-            accountIdentity: accountBuilder == null
-                ? null
-                : ref.watch(
-                    authControllerProvider.select(
-                      (auth) => (
-                        auth.isSignedIn,
-                        auth.mid,
-                        ref.read(sessionEpochProvider)(),
+            final settings =
+                loadedSettings ??
+                AppSettings.defaults(
+                  navigationMode: defaultWorkspaceNavigationMode,
+                );
+            return BiliAppShell(
+              playbackManager: ref.watch(playbackManagerProvider),
+              accountIdentity: accountBuilder == null
+                  ? null
+                  : ref.watch(
+                      authControllerProvider.select(
+                        (auth) => (
+                          auth.isSignedIn,
+                          auth.mid,
+                          ref.read(sessionEpochProvider)(),
+                        ),
                       ),
                     ),
-                  ),
-            navigationMode: settings.navigationMode,
-            closeTabOnMiddleClick: settings.closeTabOnMiddleClick,
-            closeTabOnRightClick: settings.closeTabOnRightClick,
-            closeTabOnDoubleClick: settings.closeTabOnDoubleClick,
-            defaultDynamicTab: settings.defaultDynamicTab,
-            appIcon: settings.appIcon,
-            navigationBarMode: settings.navigationBarMode,
-            showFeaturedNavigation: settings.showFeaturedNavigation,
-            sidebarItems: settings.sidebarItems,
-            predictiveBackEnabled: settings.predictiveBackEnabled,
-            sidebarStyle: settings.sidebarStyle,
-            sidebarSide: settings.sidebarSide,
-            navigationBarBreakpoint:
-                settings.responsiveLayout.navigationBarBreakpoint,
-            sidebarExpandedWidth:
-                settings.responsiveLayout.sidebarExpandedWidth,
-            sidebarCollapsed: settings.sidebarCollapsed,
-            onSidebarCollapsedChanged: (collapsed) async {
-              try {
-                await ref
-                    .read(settingsControllerProvider.notifier)
-                    .setSidebarCollapsed(collapsed);
-              } catch (_) {
-                if (context.mounted) {
-                  showAppNotice(context, '侧栏设置保存失败，请重试');
+              navigationMode: settings.navigationMode,
+              closeTabOnMiddleClick: settings.closeTabOnMiddleClick,
+              closeTabOnRightClick: settings.closeTabOnRightClick,
+              closeTabOnDoubleClick: settings.closeTabOnDoubleClick,
+              defaultDynamicTab: settings.defaultDynamicTab,
+              appIcon: settings.appIcon,
+              navigationBarMode: settings.navigationBarMode,
+              showFeaturedNavigation: settings.showFeaturedNavigation,
+              sidebarItems: settings.sidebarItems,
+              predictiveBackEnabled: settings.predictiveBackEnabled,
+              sidebarStyle: settings.sidebarStyle,
+              sidebarSide: settings.sidebarSide,
+              navigationBarBreakpoint:
+                  settings.responsiveLayout.navigationBarBreakpoint,
+              sidebarExpandedWidth:
+                  settings.responsiveLayout.sidebarExpandedWidth,
+              sidebarCollapsed: settings.sidebarCollapsed,
+              onSidebarCollapsedChanged: (collapsed) async {
+                try {
+                  await ref
+                      .read(settingsControllerProvider.notifier)
+                      .setSidebarCollapsed(collapsed);
+                } catch (_) {
+                  if (context.mounted) {
+                    showAppNotice(context, '侧栏设置保存失败，请重试');
+                  }
                 }
-              }
-            },
-            shortcuts: settings.shortcuts,
-            location: state.uri.toString(),
-            accountBuilder: accountBuilder,
-            windowControlsBuilder: windowControlsBuilder,
-            dragRegionBuilder: dragRegionBuilder,
-            playbackWindowBuilder: playbackWindowBuilder,
-            onActivateBrowser: onActivateBrowser,
-            onExitRequested: onExitRequested,
-            pageScopeBuilder: (tab, child, openContentLink) =>
-                _WorkspacePageScope(
-                  tab: tab,
-                  observeAccount: accountBuilder != null,
-                  allowConcurrentPlayback: settings.concurrentPlaybackEnabled,
-                  openContentLink: openContentLink,
-                  child: child,
-                ),
-            pageBuilder: (context, tab) => _WorkspacePage(
-              tab: tab,
-              playerBuilder: playerBuilder,
-              pgcPlayerBuilder: pgcPlayerBuilder,
-              pgcCommentsBuilder: pgcCommentsBuilder,
-              livePlayerBuilder: livePlayerBuilder,
-              liveComposerBuilder: liveComposerBuilder,
-              actionsBuilder: actionsBuilder,
-              menuBuilder: menuBuilder,
-              offlinePlayerBuilder: offlinePlayerBuilder,
-              onDownloadSeason: onDownloadSeason,
-              onOpenDownloadDirectory: onOpenDownloadDirectory,
-              allowCustomDownloadDirectory: allowCustomDownloadDirectory,
-              downloadCoverProvider: downloadCoverProvider,
-              observeAccount: accountBuilder != null,
-              allowConcurrentPlayback: settings.concurrentPlaybackEnabled,
+              },
+              shortcuts: settings.shortcuts,
+              location: state.uri.toString(),
+              accountBuilder: accountBuilder,
+              windowControlsBuilder: windowControlsBuilder,
+              dragRegionBuilder: dragRegionBuilder,
+              playbackWindowBuilder: playbackWindowBuilder,
+              onActivateBrowser: onActivateBrowser,
+              onExitRequested: onExitRequested,
+              pageScopeBuilder: (tab, child, openContentLink) =>
+                  _WorkspacePageScope(
+                    tab: tab,
+                    observeAccount: accountBuilder != null,
+                    allowConcurrentPlayback: settings.concurrentPlaybackEnabled,
+                    openContentLink: openContentLink,
+                    child: child,
+                  ),
+              pageBuilder: (context, tab) => _WorkspacePage(
+                tab: tab,
+                playerBuilder: playerBuilder,
+                pgcPlayerBuilder: pgcPlayerBuilder,
+                pgcCommentsBuilder: pgcCommentsBuilder,
+                livePlayerBuilder: livePlayerBuilder,
+                liveComposerBuilder: liveComposerBuilder,
+                actionsBuilder: actionsBuilder,
+                menuBuilder: menuBuilder,
+                offlinePlayerBuilder: offlinePlayerBuilder,
+                onDownloadSeason: onDownloadSeason,
+                onOpenDownloadDirectory: onOpenDownloadDirectory,
+                allowCustomDownloadDirectory: allowCustomDownloadDirectory,
+                downloadCoverProvider: downloadCoverProvider,
+                observeAccount: accountBuilder != null,
+                allowConcurrentPlayback: settings.concurrentPlaybackEnabled,
+              ),
+              child: child,
+            );
+          },
+        ),
+        // The shell owns cached pages; these routes retain go_router's deep-link
+        // parsing and location updates without mounting a duplicate page/player.
+        routes: [
+          for (final path in [
+            '/',
+            '/featured',
+            '/story/:bvid',
+            '/search',
+            '/video/:bvid',
+            '/pgc/season/:id',
+            '/pgc/episode/:id',
+            '/course/season/:id',
+            '/course/episode/:id',
+            '/live/:roomId',
+            '/user/:mid',
+            '/topic/:id',
+            '/dynamic/:id',
+            '/dynamic/resource/:id',
+            '/article/:id',
+            '/opus/:id',
+            '/article-list/:id',
+            '/history',
+            '/messages',
+            '/settings',
+            '/downloads',
+            '/me',
+            '/offline/:taskId',
+          ])
+            GoRoute(
+              path: path,
+              builder: (context, state) => const SizedBox.shrink(),
             ),
-            child: child,
-          );
-        },
+        ],
       ),
-      // The shell owns cached pages; these routes retain go_router's deep-link
-      // parsing and location updates without mounting a duplicate page/player.
-      routes: [
-        for (final path in [
-          '/',
-          '/featured',
-          '/story/:bvid',
-          '/search',
-          '/video/:bvid',
-          '/pgc/season/:id',
-          '/pgc/episode/:id',
-          '/course/season/:id',
-          '/course/episode/:id',
-          '/live/:roomId',
-          '/user/:mid',
-          '/topic/:id',
-          '/dynamic/:id',
-          '/dynamic/resource/:id',
-          '/article/:id',
-          '/opus/:id',
-          '/article-list/:id',
-          '/history',
-          '/messages',
-          '/settings',
-          '/downloads',
-          '/me',
-          '/offline/:taskId',
-        ])
-          GoRoute(
-            path: path,
-            builder: (context, state) => const SizedBox.shrink(),
-          ),
-      ],
-    ),
-  ],
-  errorBuilder: (context, state) =>
-      const Scaffold(body: StateView.empty(message: '找不到这个页面')),
-);
+    ],
+    errorBuilder: (context, state) =>
+        const Scaffold(body: StateView.empty(message: '找不到这个页面')),
+  );
 }
 
 final class _WorkspacePageScope extends ConsumerWidget {

@@ -67,6 +67,7 @@ enum StartupPage {
   history('历史记录');
 
   const StartupPage(this.label);
+  final String label;
 
   String get location => switch (this) {
     home => '/',
@@ -156,7 +157,10 @@ typedef PlaybackCacheSettings = ({
 final class AppSettings {
   static const defaultFont = AppFontPreference.douyinSans;
   static const defaultSidebarStyle = SidebarStyle.compact;
-  static const defaultSidebarItems = {SidebarItem.messages, SidebarItem.downloads};
+  static const defaultSidebarItems = {
+    SidebarItem.messages,
+    SidebarItem.downloads,
+  };
   static const defaultFeaturedOverlayBackgroundOpacity = 54.0;
 
   static const defaultPlaybackCache = (

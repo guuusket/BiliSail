@@ -198,7 +198,6 @@ final class BiliAppShell extends StatefulWidget {
   final bool closeTabOnDoubleClick;
   final SidebarStyle sidebarStyle;
   final SidebarSide sidebarSide;
-  bool get _sidebarOnRight => widget.sidebarSide == SidebarSide.right;
   final int navigationBarBreakpoint;
   final int sidebarExpandedWidth;
   final NavigationBarMode navigationBarMode;
@@ -225,6 +224,7 @@ final class BiliAppShell extends StatefulWidget {
 
 final class _BiliAppShellState extends State<BiliAppShell>
     with WidgetsBindingObserver {
+  bool get _sidebarOnRight => widget.sidebarSide == SidebarSide.right;
   static const _bottomNavigationHeight = 52.0;
   static const _bottomNavigationIconSize = 16.0;
   static const _bottomNavigationLabelStyle = TextStyle(
@@ -1115,7 +1115,11 @@ final class _BiliAppShellState extends State<BiliAppShell>
                 key: const ValueKey('workspace-body'),
                 children: [
                   if (!_sidebarOnRight)
-                    _sidebarRegion(context, compact: compact, extended: extended),
+                    _sidebarRegion(
+                      context,
+                      compact: compact,
+                      extended: extended,
+                    ),
                   Expanded(
                     child: AnimatedPadding(
                       duration: compact || shouldReduceMotion(context)
@@ -1202,7 +1206,11 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     ),
                   ),
                   if (_sidebarOnRight)
-                    _sidebarRegion(context, compact: compact, extended: extended),
+                    _sidebarRegion(
+                      context,
+                      compact: compact,
+                      extended: extended,
+                    ),
                 ],
               ),
             );

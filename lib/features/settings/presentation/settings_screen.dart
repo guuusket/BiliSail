@@ -445,9 +445,7 @@ final class _SettingsCategoryPageState
                                     for (final item in SidebarItem.values)
                                       FilterChip(
                                         label: Text(item.label),
-                                        selected: s.sidebarItems.contains(
-                                          item,
-                                        ),
+                                        selected: s.sidebarItems.contains(item),
                                         onSelected: (value) => _save(
                                           () => controller.setSidebarItem(
                                             item,
