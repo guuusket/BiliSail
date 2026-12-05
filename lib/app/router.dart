@@ -170,6 +170,7 @@ GoRouter createBiliRouter({
             sidebarItems: settings.sidebarItems,
             predictiveBackEnabled: settings.predictiveBackEnabled,
             sidebarStyle: settings.sidebarStyle,
+            sidebarSide: settings.sidebarSide,
             navigationBarBreakpoint:
                 settings.responsiveLayout.navigationBarBreakpoint,
             sidebarExpandedWidth:

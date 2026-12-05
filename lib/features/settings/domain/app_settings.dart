@@ -39,6 +39,9 @@ enum NavigationBarMode { automatic, bottom, sidebar }
 
 enum SidebarStyle { automatic, expanded, compact }
 
+/// Which window edge hosts the sidebar in sidebar layout.
+enum SidebarSide { left, right }
+
 enum DynamicPageTab { dynamic, videoDynamic }
 
 /// Optional sidebar entries below the primary destinations.
@@ -176,6 +179,7 @@ final class AppSettings {
     this.navigationBarMode = NavigationBarMode.automatic,
     this.showFeaturedNavigation = true,
     this.sidebarStyle = defaultSidebarStyle,
+    this.sidebarSide = SidebarSide.left,
     this.sidebarCollapsed = false,
     Set<SidebarItem> sidebarItems = defaultSidebarItems,
     this.startupPage = StartupPage.home,
@@ -290,6 +294,7 @@ final class AppSettings {
     this.navigationBarMode = NavigationBarMode.automatic,
     this.showFeaturedNavigation = true,
     this.sidebarStyle = defaultSidebarStyle,
+    this.sidebarSide = SidebarSide.left,
     this.sidebarCollapsed = false,
     this.sidebarItems = defaultSidebarItems,
     this.startupPage = StartupPage.home,
@@ -395,6 +400,7 @@ final class AppSettings {
   final NavigationBarMode navigationBarMode;
   final bool showFeaturedNavigation;
   final SidebarStyle sidebarStyle;
+  final SidebarSide sidebarSide;
   final bool sidebarCollapsed;
   final Set<SidebarItem> sidebarItems;
   final StartupPage startupPage;
@@ -531,6 +537,7 @@ final class AppSettings {
     NavigationBarMode? navigationBarMode,
     bool? showFeaturedNavigation,
     SidebarStyle? sidebarStyle,
+    SidebarSide? sidebarSide,
     bool? sidebarCollapsed,
     Set<SidebarItem>? sidebarItems,
     StartupPage? startupPage,
@@ -634,6 +641,7 @@ final class AppSettings {
     showFeaturedNavigation:
         showFeaturedNavigation ?? this.showFeaturedNavigation,
     sidebarStyle: sidebarStyle ?? this.sidebarStyle,
+    sidebarSide: sidebarSide ?? this.sidebarSide,
     sidebarCollapsed: sidebarCollapsed ?? this.sidebarCollapsed,
     sidebarItems: sidebarItems ?? this.sidebarItems,
     startupPage: startupPage ?? this.startupPage,

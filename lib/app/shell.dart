@@ -175,6 +175,7 @@ final class BiliAppShell extends StatefulWidget {
     this.closeTabOnRightClick = false,
     this.closeTabOnDoubleClick = false,
     this.sidebarStyle = AppSettings.defaultSidebarStyle,
+    this.sidebarSide = SidebarSide.left,
     this.navigationBarBreakpoint = 600,
     this.sidebarExpandedWidth = 1600,
     this.navigationBarMode = NavigationBarMode.automatic,
@@ -196,6 +197,8 @@ final class BiliAppShell extends StatefulWidget {
   final bool closeTabOnRightClick;
   final bool closeTabOnDoubleClick;
   final SidebarStyle sidebarStyle;
+  final SidebarSide sidebarSide;
+  bool get _sidebarOnRight => widget.sidebarSide == SidebarSide.right;
   final int navigationBarBreakpoint;
   final int sidebarExpandedWidth;
   final NavigationBarMode navigationBarMode;
@@ -1111,7 +1114,8 @@ final class _BiliAppShellState extends State<BiliAppShell>
               child: Row(
                 key: const ValueKey('workspace-body'),
                 children: [
-                  _sidebarRegion(context, compact: compact, extended: extended),
+                  if (!_sidebarOnRight)
+                    _sidebarRegion(context, compact: compact, extended: extended),
                   Expanded(
                     child: AnimatedPadding(
                       duration: compact || shouldReduceMotion(context)
@@ -1121,9 +1125,13 @@ final class _BiliAppShellState extends State<BiliAppShell>
                       padding: compact
                           ? EdgeInsets.zero
                           : EdgeInsets.fromLTRB(
-                              _sidebarCollapsed ? 16 : 0,
+                              _sidebarOnRight
+                                  ? 16
+                                  : (_sidebarCollapsed ? 16 : 0),
                               12,
-                              16,
+                              _sidebarOnRight
+                                  ? (_sidebarCollapsed ? 16 : 0)
+                                  : 16,
                               16,
                             ),
                       child: ClipRRect(
@@ -1193,6 +1201,8 @@ final class _BiliAppShellState extends State<BiliAppShell>
                       ),
                     ),
                   ),
+                  if (_sidebarOnRight)
+                    _sidebarRegion(context, compact: compact, extended: extended),
                 ],
               ),
             );
@@ -1626,7 +1636,8 @@ final class _BiliAppShellState extends State<BiliAppShell>
               ),
         onPressed: _toggleSidebar,
         icon: AnimatedRotation(
-          turns: _sidebarCollapsed ? .5 : 0,
+          // The arrow points at the sidebar's edge.
+          turns: (_sidebarCollapsed != _sidebarOnRight) ? .5 : 0,
           duration: shouldReduceMotion(context)
               ? Duration.zero
               : const Duration(milliseconds: 240),
